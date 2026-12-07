@@ -1,6 +1,6 @@
 PyZygomatic 프레임워크 설명문
 ===
-엥제니외흐 드 빠히
+엥제니외흐 드 빠히  
 (다른 명칭 : 엥제니외흐 드 몽뻴리에 / 구. 주식회사 에스제이티소프트웨어)
 ---
 
@@ -29,7 +29,7 @@ PyZygomatic 프레임워크 설명문
 
 PyZygomatic ReadMe Document
 ===
-Ingénieur de Montpellier
+Ingénieur de Montpellier  
 (also known as Ingenieur de Montpellier, formerly known as SJT Software Corporation)
 ---
 
