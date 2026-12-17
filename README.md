@@ -12,9 +12,11 @@ PyZygomatic 프레임워크 설명문
 적용됩니다. 만약에 오픈 소스 라이센스를 적용받지 않기를 원하신다면
 저희 회사와 계약을 맺어서 상용 라이센스를 별도로 구매하셔야 합니다.
 
-  상용 라이센스를 구매하는 것은 대한민국에 거주 중인 개인, 대한민국
-내에 본점을 두고 있는 법인만 가능하며, 외국인 고객은 상용 라이센스를
-구매할 수 없습니다.
+  상용 라이센스 계약 체결 및 구매는 국적에 관계 없이 대한민국에 거주
+중인 개인, 외국에 거주 중이나 국적이 대한민국인 개인, 또는 대한민국
+내에 본점을 두고 있는 법인만 가능하며, 외국 고객 대한 영업 및 판매가
+아직 준비 중인 관계로 외국에 거주 중인 외국 국적의 개인 고객과 외국에
+본점을 두고 있는 법인 고객은 구매가 불가합니다.
 
   상용 라이센스를 구매하신 분에게는 일정 기간 동안 본 소프트웨어에
 대한 유지보수 및 기술지원을 받으실 권리가 주어집니다.
@@ -30,9 +32,13 @@ PyZygomatic 프레임워크 설명문
 PyZygomatic ReadMe Document
 ===
 Ingénieur de Montpellier  
-(also known as Ingenieur de Montpellier, formerly known as SJT Software Corporation)
+(also known as Ingénieur de Montpellier, formerly known as SJT Software Corporation)
 ---
 
   "zygomatic" is used in medical field and means cheekbone. Framework
 serves as the backbone of the software and that is why we named this
 framework as above.
+
+  The open source license of this software is GNU GPLv3. You can buy
+commercial license by signing the contract with our company to avoid
+this open source license.

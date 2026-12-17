@@ -8,9 +8,10 @@ version = "0.0.1"
 description = "Python Zygomatic Framework for WSGI/ASGI Application"
 requires-python = ">=3.9"
 keywords = ["WSGI"]
-authors = [
-	{name = "Juntae Son", email = "jtsonfounder@sjtsoftware.co.kr"}
-]
+
+[[project.authors]]
+name = "Juntae Son (also known as Florian de Montpellier)"
+email = "jtsonfounder@sjtsoftware.co.kr"
 
 [[project.maintainers]]
 name = "Ingenieur de Paris (also known as Ingenieur de Montpellier, formerly known as SJT Software Corporation)"
