@@ -21,8 +21,8 @@ PyZygomatic 프레임워크 설명문
   상용 라이센스를 구매하신 분에게는 일정 기간 동안 본 소프트웨어에
 대한 유지보수 및 기술지원을 받으실 권리가 주어집니다.
 
-  상용 라이센스를 구매하실 분께서는 sjtsoftware@naver.com으로 문의해
-주시면 절차 및 비용을 안내해드리겠습니다.
+  상용 라이센스를 구매하실 분께서는 sjtsoftware@naver.com으로 문의
+메일을 보내주시면 절차 및 비용을 안내해드리겠습니다.
 
   본 레포지토리의 커밋 메시지는 한국어로 작성되었으므로 열람하실 때
 주의하시기 바랍니다.
@@ -42,3 +42,19 @@ framework as above.
   The open source license of this software is GNU GPLv3. You can buy
 commercial license by signing the contract with our company to avoid
 this open source license.
+
+  Buying commercial license by signing the contract is available for
+Korean individual who lives in Republic of Korea or foreign country,
+Korean legal entity which is located in Republic of Korea, or foreign
+national individual who lives in Republic of Korea only.
+
+  Foreign national individual who lives in foreign country and foreign
+national legal entity which is located in foreign country can not buy
+commercial license for now. We apologize for the inconvenience.
+
+  If you want to buy commercial license, contact sjtsoftware@naver.com
+via e-mail, so we can provide cost information of commercial license
+and instruction for buying commercial license.
+
+  The commit messages of this repository were written in Korean. You
+have to be advised of that.
