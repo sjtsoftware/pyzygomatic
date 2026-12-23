@@ -39,8 +39,8 @@ def classifyEndpoint(endpoint: str) -> dict:
 		result['parts'][-1]['name'] = tokens[0]
 		result['parts'][-1]['type'] = tokens[1]
 		result['parts'][-1]['position'] = position
-		if tokens[1] == 'int': convertedEndpoint = convertedEndpoint.replace(part, '\\d+')
-		elif tokens[1] == 'str': convertedEndpoint = convertedEndpoint.replace(part, '([^/]+)')
+		if tokens[1] == 'int': convertedEndpoint = convertedEndpoint.replace(raw, '\\d+')
+		elif tokens[1] == 'str': convertedEndpoint = convertedEndpoint.replace(raw, '([^/]+)')
 		else: raise ValueError('Unsupported type is entered in endpoint!')
 	result['original'] = endpoint
 	result['converted'] = convertedEndpoint
@@ -210,11 +210,16 @@ class WApiJson(WApplication):
 			body = loads(data.decode())
 			request.setBody(body)
 		result = self.find(environment['PATH_INFO'])
-		if len(result['parts']) != 0:
-			message = 'The logic for dynamic endpoints is not implemented.'
-			message += ' We apologize for the inconvenience.'
-			raise NotImplementedError(message)
-		response: WApiResponse = result['call'](request)
+		seperated = seperatePath(environment['PATH_INFO'])
+		dynamicPositions = [part['position'] for part in result['parts']]
+		keywordArguments = {}
+		for i in range(len(seperated)):
+			if i in dynamicPositions:
+				j = dynamicPositions.index(i)
+				if result['parts'][j]['type'] == 'int': keywordArguments[result['parts'][j]['name']] = int(seperated[i].replace('/', ''))
+				elif result['parts'][j]['type'] == 'str': keywordArguments[result['parts'][j]['name']] = seperated[i].replace('/', '')
+				else: raise ValueError('Type is changed? That is impossible!')
+		response: WApiResponse = result['call'](request, **keywordArguments)
 		callback(response.getStatus(), response.getHeaders())
 		yield response.getData().encode()
 
