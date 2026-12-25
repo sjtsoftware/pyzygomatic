@@ -14,7 +14,7 @@ name = "Juntae Son (also known as Florian de Montpellier)"
 email = "jtsonfounder@sjtsoftware.co.kr"
 
 [[project.maintainers]]
-name = "Ingenieur de Paris (also known as Ingenieur de Montpellier, formerly known as SJT Software Corporation)"
+name = "Ingenieur de Paris (also known as Ingenieur de Montpellier / formerly known as SJT Software Corporation)"
 email = "sjtsoftware@naver.com"
 
 [project.urls]
