@@ -5,7 +5,9 @@ The main module of PyZygomatic.
 from json import dumps, loads
 from re import finditer as refi
 from re import fullmatch as rfm
+from warnings import warn
 from typing import Callable, Iterator, Union, Type
+from wsgiref import simple_server
 
 def seperatePath(path: str) -> list:
 	result = []
@@ -160,6 +162,9 @@ class BaseApplication:
 	def responseNotFound(request: Type[BaseRequest]) -> Type[BaseResponse]:
 		raise NotImplementedError('`responseNotFound` method must be implemented!')
 
+	def runTest(self, address: str = '127.0.0.1', port: int = 8080):
+		raise NotImplementedError('`runTest` method must be implemented!')
+
 class WApplication(BaseApplication):
 	'''
 	Base class of WSGI applications.
@@ -167,6 +172,21 @@ class WApplication(BaseApplication):
 
 	def __call__(self, environment: dict, callback: Callable) -> Iterator[bytes]:
 		raise NotImplementedError('Functor must be implemented!')
+		
+	def runTest(self, address: str = '127.0.0.1', port: int = 8080):
+		if address != '127.0.0.1':
+			message = 'We recommend you not to set address other than 127.0.0.1 if you are testing.'
+			warn(message, UserWarning)
+		if port == 80:
+			message = 'We recommend you not to set port 80 if you are testing.'
+			warn(message, UserWarning)
+		message = 'We recommend you not to call this function if your application is in production.'
+		warn(message, UserWarning)
+		httpd = simple_server.make_server(address, port, self)
+		try:
+			httpd.serve_forever()
+		except KeyboardInterrupt:
+			httpd.server_close()
 
 class WApiRequest(BaseRequest):
 	'''
