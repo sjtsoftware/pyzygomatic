@@ -19,6 +19,4 @@ email = "sjtsoftware@naver.com"
 
 [project.urls]
 Homepage = "https://isitreal.app"
-
-[tool.setuptools]
-py-modules = ["zygomatic"]
+Repository = "https://github.com/sjtsoftware/pyzygomatic.git"
