@@ -7,6 +7,7 @@ from re import finditer as refi
 from re import fullmatch as rfm
 from warnings import warn
 from typing import Callable, Iterator, Union, Type
+from http import HTTPStatus
 from wsgiref import simple_server
 
 def seperatePath(path: str) -> list:
@@ -93,7 +94,7 @@ class BaseResponse:
 	Base class of application responses.
 	'''
 
-	def __init__(self, status: str, body: Union[str, dict]):
+	def __init__(self, status: HTTPStatus, body: Union[str, dict]):
 		self.status = status
 		self.body = body
 		self.headers = {}
@@ -103,7 +104,9 @@ class BaseResponse:
 		del self.body
 
 	def getStatus(self) -> str:
-		return self.status
+		code: int = self.status.value
+		message: str = self.status.phrase
+		return f'{code} {message.upper()}'
 
 	def getHeaders(self) -> list:
 		return list(self.headers.items())
@@ -172,7 +175,7 @@ class WApplication(BaseApplication):
 
 	def __call__(self, environment: dict, callback: Callable) -> Iterator[bytes]:
 		raise NotImplementedError('Functor must be implemented!')
-		
+
 	def runTest(self, address: str = '127.0.0.1', port: int = 8080):
 		if address != '127.0.0.1':
 			message = 'We recommend you not to set address other than 127.0.0.1 if you are testing.'
@@ -202,7 +205,7 @@ class WApiResponse(BaseResponse):
 	This class supports API and JSON only.
 	'''
 
-	def __init__(self, status: str, body: dict):
+	def __init__(self, status: HTTPStatus, body: dict):
 		super().__init__(status, body)
 		self.headers['Content-Type'] = 'application/json; charset=utf-8'
 
@@ -248,7 +251,7 @@ class WApiJson(WApplication):
 		error = {}
 		error['message'] = 'Resource not found. Check your request.'
 		error['path'] = request.getPath()
-		response = WApiResponse('404 NOT FOUND', error)
+		response = WApiResponse(HTTPStatus.NOT_FOUND, error)
 		return response
 
 class SApplication(BaseApplication):
