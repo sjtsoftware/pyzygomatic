@@ -1,5 +1,6 @@
 '''
-The main module of PyZygomatic.
+프레임워크 메인 모듈
+The main module of framework.
 '''
 
 from json import dumps, loads
@@ -11,14 +12,33 @@ from http import HTTPStatus
 from wsgiref import simple_server
 
 def seperatePath(path: str) -> list:
+	'''
+	URL 경로 슬래시 문자 기준으로 해당 문자 포함하여 분리하는 함수
+	Seperate URL path based on slash character, including itself.
+	'''
 	result = []
 	for c in path:
 		if c == '/': result.append('')
 		result[-1] += c
 	return result
 
+def parseQueryString(query: str) -> dict:
+	'''
+	쿼리 문자열 파싱하여 딕셔너리로 변환하는 함수
+	Parse query string and convert to dictionary.
+	'''
+	return dict([[item for item in element.split('=')] for element in query.split('&')])
+
+def dumpQueryString(target: dict) -> str:
+	'''
+	딕셔너리 키와 값으로 쿼리 문자열 생성하는 함수
+	Generate query string using keys and values in dictionary.
+	'''
+	return '&'.join([f'{key}={value}' for key, value in target.items()])
+
 def classifyEndpoint(endpoint: str) -> dict:
 	'''
+	URL 경로 대하여 정적/동적 여부 분류하는 함수
 	Classify endpoints into static and dynamic.
 	'''
 	dynamicEndpointCondition = r'\[[^:\[\]]+:[^:\[\]]+\]'
@@ -51,6 +71,7 @@ def classifyEndpoint(endpoint: str) -> dict:
 
 class BaseRequest:
 	'''
+	애플리케이션 요청 공통 기반 클래스
 	Base class of application requests.
 	'''
 
@@ -83,14 +104,26 @@ class BaseRequest:
 			raise KeyError('Header name is not found!')
 		return self.headers[name]
 
+	def setQuery(self, query: str):
+		if self.method != 'GET': raise ValueError('Method of request must be `GET` if you want to set query!')
+		self.query = parseQueryString(query)
+
+	def getQuery(self, key: str) -> str:
+		if self.method != 'GET': raise ValueError('Method of request must be `GET` if you want to get query!')
+		if not 'query' in dir(self): raise NameError('Request does not have query data!')
+		if not key in self.query.keys(): raise KeyError('Key of query data is not found!')
+		return self.query[key]
+
 	def setBody(self, body: Union[str, dict]):
 		raise NotImplementedError('`setBody` method must be implemented!')
 
 	def getBody(self) -> dict:
+		if not self.method in ('POST', 'PUT'): raise ValueError('Method of request must be `POST` or `PUT` if you want to get body!')
 		return self.body
 
 class BaseResponse:
 	'''
+	애플리케이션 응답 공통 기반 클래스
 	Base class of application responses.
 	'''
 
@@ -119,6 +152,7 @@ class BaseResponse:
 
 class BaseApplication:
 	'''
+	애플리케이션 공통 기반 클래스
 	Base class of all applications.
 	'''
 
@@ -168,8 +202,16 @@ class BaseApplication:
 	def runTest(self, address: str = '127.0.0.1', port: int = 8080):
 		raise NotImplementedError('`runTest` method must be implemented!')
 
+class WRequest(BaseRequest):
+	'''
+	WSGI 애플리케이션 요청 중간 클래스
+	Base class of WSGI application requests.
+	'''
+	pass
+
 class WApplication(BaseApplication):
 	'''
+	WSGI 애플리케이션 중간 클래스
 	Base class of WSGI applications.
 	'''
 
@@ -191,18 +233,21 @@ class WApplication(BaseApplication):
 		except KeyboardInterrupt:
 			httpd.server_close()
 
-class WApiRequest(BaseRequest):
+class WApiRequest(WRequest):
 	'''
-	This class supports API and JSON only.
+	REST API JSON 데이터 처리용 WSGI 애플리케이션 요청 최종 클래스
+	Final class of WSGI application requests for REST API and JSON.
 	'''
 
 	def setBody(self, body: dict):
+		if not self.method in ('POST', 'PUT'): raise ValueError('Method of request must be `POST` or `PUT` if you want to set body!')
 		self.body['type'] = 'JSON'
 		self.body['data'] = body
 
 class WApiResponse(BaseResponse):
 	'''
-	This class supports API and JSON only.
+	REST API JSON 데이터 처리용 WSGI 애플리케이션 응답 최종 클래스
+	Final class of WSGI application responses for REST API and JSON.
 	'''
 
 	def __init__(self, status: HTTPStatus, body: dict):
@@ -219,7 +264,8 @@ class WApiResponse(BaseResponse):
 
 class WApiJson(WApplication):
 	'''
-	This class supports API and JSON only.
+	REST API JSON 데이터 처리용 WSGI 애플리케이션 최종 클래스
+	Final class of WSGI applications for REST API and JSON.
 	'''
 
 	def __call__(self, environment: dict, callback: Callable) -> Iterator[bytes]:
@@ -228,6 +274,7 @@ class WApiJson(WApplication):
 			if key.startswith('HTTP_'):
 				name = key.replace('HTTP_', '')
 				request.setHeader(name, value)
+		if environment['REQUEST_METHOD'] == 'GET' and environment['QUERY_STRING'] != '': request.setQuery(environment['QUERY_STRING'])
 		if environment['REQUEST_METHOD'] in ('POST', 'PUT'):
 			data: bytes = environment['wsgi.input'].read()
 			body = loads(data.decode())
@@ -254,8 +301,20 @@ class WApiJson(WApplication):
 		response = WApiResponse(HTTPStatus.NOT_FOUND, error)
 		return response
 
+class WPageRequest(WRequest):
+	'''
+	서식 데이터 및 동적 웹 페이지 처리용 WSGI 애플리케이션 요청 최종 클래스
+	Final class of WSGI application requests for form data and dynamic web page.
+	'''
+
+	def setBody(self, body: str):
+		if not self.method in ('POST', 'PUT'): raise ValueError('Method of request must be `POST` or `PUT` if you want to set body!')
+		self.body['type'] = 'FORM'
+		self.body['data'] = parseQueryString(body)
+
 class SApplication(BaseApplication):
 	'''
+	ASGI 애플리케이션 중간 클래스
 	Base class of ASGI applications.
 	'''
 
@@ -264,7 +323,8 @@ class SApplication(BaseApplication):
 
 class SApiJson(SApplication):
 	'''
-	This class supports API only.
+	REST API JSON 데이터 처리용 ASGI 애플리케이션 최종 클래스
+	Final class of ASGI applications for REST API and JSON.
 	'''
 
 	def __init__(self):
