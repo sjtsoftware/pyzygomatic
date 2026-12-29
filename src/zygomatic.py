@@ -209,6 +209,22 @@ class WRequest(BaseRequest):
 	'''
 	pass
 
+class WResponse(BaseResponse):
+	'''
+	WSGI 애플리케이션 응답 중간 클래스
+	Base class of WSGI application responses.
+	'''
+
+	def setHeader(self, name: str, value: str):
+		if name == 'Content-Length': raise ValueError('Setting content length is not allowed!')
+		if name == 'Access-Control-Allow-Origin':
+			message = 'We recommend you to call `setResourcePolicy` fuction than this function if you want to set SOP or CORS.'
+			warn(message, UserWarning)
+		self.headers[name] = value
+
+	def setResourcePolicy(self, host: str = '*'):
+		self.headers['Access-Control-Allow-Origin'] = host
+
 class WApplication(BaseApplication):
 	'''
 	WSGI 애플리케이션 중간 클래스
@@ -244,7 +260,7 @@ class WApiRequest(WRequest):
 		self.body['type'] = 'JSON'
 		self.body['data'] = body
 
-class WApiResponse(BaseResponse):
+class WApiResponse(WResponse):
 	'''
 	REST API JSON 데이터 처리용 WSGI 애플리케이션 응답 최종 클래스
 	Final class of WSGI application responses for REST API and JSON.
@@ -254,10 +270,15 @@ class WApiResponse(BaseResponse):
 		super().__init__(status, body)
 		self.headers['Content-Type'] = 'application/json; charset=utf-8'
 
-	def setHeader(self, name, value):
+	def setHeader(self, name: str, value: str):
 		if name == 'Content-Type': raise ValueError('Setting content type is not allowed!')
-		elif name == 'Content-Length': raise ValueError('Setting content length is not allowed!')
-		else: self.headers[name] = value
+		super().setHeader(name, value)
+
+	def setResourcePolicy(self, host: str = '*'):
+		if host == '*':
+			message = 'We recommend you not to allow all hosts for CORS if you are not operating public REST API service.'
+			warn(message, UserWarning)
+		super().setResourcePolicy(host)
 
 	def getData(self) -> str:
 		return dumps(self.body)
@@ -311,6 +332,30 @@ class WPageRequest(WRequest):
 		if not self.method in ('POST', 'PUT'): raise ValueError('Method of request must be `POST` or `PUT` if you want to set body!')
 		self.body['type'] = 'FORM'
 		self.body['data'] = parseQueryString(body)
+
+class WPageResponse(WResponse):
+	'''
+	서식 데이터 및 동적 웹 페이지 처리용 WSGI 애플리케이션 응답 최종 클래스
+	Final class of WSGI application responses for form data and dynamic web page.
+	'''
+
+	def __init__(self, status: HTTPStatus, body: str):
+		super().__init__(status, body)
+		self.headers['Content-Type'] = 'text/html; charset=utf-8'
+
+	def setHeader(self, name: str, value: str):
+		if name == 'Content-Type': raise ValueError('Setting content type is not allowed!')
+		super().setHeader(name, value)
+
+	def setResourcePolicy(self, host: str = '*'):
+		if host == '*':
+			message = 'We recommend you not to allow all hosts for CORS on dynamic web page.'
+			message += ' It can be dangerous due to cross site request forgery attack.'
+			warn(message, UserWarning)
+		super().setResourcePolicy(host)
+
+	def getData(self) -> str:
+		return self.body
 
 class SApplication(BaseApplication):
 	'''
